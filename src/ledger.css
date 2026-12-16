@@ -455,3 +455,11 @@ a.seal-link {
     padding-left: 12px;
   }
 }
+
+/* "OR" between the two wallet buttons */
+.or-sep {
+  align-self: center;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
