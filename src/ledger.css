@@ -181,10 +181,21 @@
   gap: 14px;
 }
 .t-account {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   margin: 22px 0 18px;
-  border-top: 2px solid var(--text);
+}
+/* the T: a soft line across the top that fades out at the ends, blue where it meets the stem */
+.t-account::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--rule-strong) 10%, var(--accent) 50%, var(--rule-strong) 90%, transparent);
 }
 .t-side {
   padding: 12px 20px 14px 0;
@@ -193,8 +204,19 @@
   gap: 10px;
 }
 .t-side + .t-side {
+  position: relative;
   padding: 12px 0 14px 20px;
-  border-left: 2px solid var(--text);
+}
+/* the stem of the T: blue at the top, fading out towards the bottom */
+.t-side + .t-side::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--accent), var(--rule-strong) 45%, transparent);
 }
 .t-head {
   font-family: 'Space Grotesk', system-ui, sans-serif;
