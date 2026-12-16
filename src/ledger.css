@@ -465,16 +465,22 @@ a.seal-link {
 }
 
 /* ----- Posting steps: Fingerprint → Signed → Sent → Confirmed ----- */
-.post-steps {
-  list-style: none;
+.post-progress {
+  --progress-green: #51dc41;
+  --progress-glow: rgba(81, 220, 65, 0.28);
   margin: 16px 0 0;
-  padding: 12px 16px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px 18px;
+  padding: 14px 16px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--hash-bg);
+}
+.post-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 18px;
 }
 .post-steps li {
   display: flex;
@@ -484,6 +490,7 @@ a.seal-link {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--muted);
+  transition: color 0.2s;
 }
 .step-dot {
   flex: none;
@@ -495,6 +502,7 @@ a.seal-link {
   height: 22px;
   border-radius: 50%;
   border: 2px solid var(--rule-strong);
+  transition: background 0.2s, border-color 0.2s;
 }
 .step-time {
   margin-left: auto;
@@ -508,19 +516,20 @@ a.seal-link {
   color: var(--text);
 }
 .post-steps li[data-state='current'] .step-dot {
-  border-color: var(--accent);
+  border-color: var(--progress-green);
   animation: step-pulse 1s ease-in-out infinite;
 }
 .post-steps li[data-state='done'] .step-dot {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--progress-green);
+  border-color: var(--progress-green);
+  animation: step-pop 0.3s ease-out;
 }
 .post-steps li[data-state='done'] .step-dot::after {
   content: '';
   position: absolute;
   width: 5px;
   height: 10px;
-  border: solid var(--on-accent);
+  border: solid var(--card);
   border-width: 0 2px 2px 0;
   transform: translateY(-1px) rotate(45deg);
 }
@@ -530,14 +539,77 @@ a.seal-link {
 .post-steps li[data-state='failed'] .step-dot {
   border-color: var(--error);
 }
+
+/* The green bar that runs from left to right */
+.post-bar {
+  position: relative;
+  height: 8px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.post-bar-fill {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--progress-green);
+  overflow: hidden;
+}
+/* a soft light that slides along the bar while it runs */
+.post-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: bar-shine 1.2s ease-in-out infinite;
+}
+.post-progress[data-state='done'] .post-bar-fill::after,
+.post-progress[data-state='failed'] .post-bar-fill::after {
+  animation: none;
+  opacity: 0;
+}
+.post-progress[data-state='done'] .post-bar {
+  animation: bar-done 0.6s ease-out;
+}
+.post-progress[data-state='failed'] .post-bar-fill {
+  background: var(--error);
+}
+
 @keyframes step-pulse {
   50% {
-    box-shadow: 0 0 0 5px var(--accent-soft);
+    box-shadow: 0 0 0 5px var(--progress-glow);
+  }
+}
+@keyframes step-pop {
+  50% {
+    transform: scale(1.18);
+  }
+}
+@keyframes bar-shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes bar-done {
+  0% {
+    box-shadow: 0 0 0 0 var(--progress-glow);
+  }
+  60% {
+    box-shadow: 0 0 0 6px var(--progress-glow);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .post-steps li[data-state='current'] .step-dot {
-    animation: none;
+  .post-steps li .step-dot,
+  .post-bar,
+  .post-bar-fill::after {
+    animation: none !important;
   }
 }
 @media (max-width: 720px) {

@@ -472,6 +472,23 @@ $('#reverse-cancel').addEventListener('click', () => {
 // ---------- Posting steps: Fingerprint → Signed → Sent → Confirmed ----------
 const STEPS = ['fingerprint', 'signed', 'sent', 'confirmed']
 let stepStartedAt = 0
+let barTimer = null
+
+// The green bar: jumps to each finished step, then slowly creeps towards the next one
+function moveBar(fraction, ms, easing = 'cubic-bezier(0.2, 0.8, 0.3, 1)') {
+  const fill = $('#post-bar-fill')
+  fill.style.transition = `width ${ms}ms ${easing}`
+  fill.style.width = `${(fraction * 100).toFixed(1)}%`
+}
+
+function barReached(stepsDone) {
+  clearTimeout(barTimer)
+  moveBar(stepsDone / STEPS.length, 280)
+  if (stepsDone < STEPS.length) {
+    // while the next step runs, keep moving – most of the way to it, never past it
+    barTimer = setTimeout(() => moveBar((stepsDone + 0.85) / STEPS.length, 2500), 300)
+  }
+}
 
 function stepsStart() {
   const items = $('#post-steps').children
@@ -480,7 +497,11 @@ function stepsStart() {
     li.querySelector('.step-time').textContent = ''
   }
   items[0].dataset.state = 'current'
-  $('#post-steps').hidden = false
+  $('#post-progress').hidden = false
+  $('#post-progress').dataset.state = 'running'
+  moveBar(0, 0)
+  void $('#post-bar-fill').offsetWidth // start the bar from 0
+  barReached(0)
   stepStartedAt = performance.now()
 }
 
@@ -492,11 +513,18 @@ function stepDone(name, at = performance.now()) {
   items[i].querySelector('.step-time').textContent = `${(Math.max(0, at - stepStartedAt) / 1000).toFixed(2)} s`
   stepStartedAt = at
   if (items[i + 1]) items[i + 1].dataset.state = 'current'
+  barReached(i + 1)
+  if (i + 1 === STEPS.length) $('#post-progress').dataset.state = 'done'
 }
 
 function stepsFailed() {
+  clearTimeout(barTimer)
   const current = $('#post-steps li[data-state="current"]')
   if (current) current.dataset.state = 'failed'
+  $('#post-progress').dataset.state = 'failed'
+  const fill = $('#post-bar-fill')
+  fill.style.transition = 'none'
+  fill.style.width = getComputedStyle(fill).width // stop where it is
 }
 
 // ---------- Reminder: download the ledger file ----------
@@ -525,7 +553,7 @@ function updateDownloadReminder() {
   if (missing > 0) {
     $('#download-reminder-text').textContent =
       `${missing} ${missing === 1 ? 'entry is' : 'entries are'} not in a downloaded ledger file yet. ` +
-      'Download it now: it is the only full copy, and your auditor needs it.'
+      'Download it now: it is the only full copy.'
   }
 }
 

@@ -207,12 +207,15 @@
               </label>
               <button id="post-btn" class="primary-btn post-btn" type="button">Post and seal on Solana</button>
             </div>
-            <ol id="post-steps" class="post-steps" aria-label="Posting progress" hidden>
+            <div id="post-progress" class="post-progress" hidden>
+            <ol id="post-steps" class="post-steps" aria-label="Posting progress">
               <li data-step="fingerprint"><span class="step-dot"></span><span class="step-name">Fingerprint</span><span class="step-time"></span></li>
               <li data-step="signed"><span class="step-dot"></span><span class="step-name">Signed</span><span class="step-time"></span></li>
               <li data-step="sent"><span class="step-dot"></span><span class="step-name">Sent</span><span class="step-time"></span></li>
               <li data-step="confirmed"><span class="step-dot"></span><span class="step-name">Confirmed</span><span class="step-time"></span></li>
             </ol>
+            <div class="post-bar" aria-hidden="true"><span id="post-bar-fill" class="post-bar-fill"></span></div>
+            </div>
             <datalist id="account-list"></datalist>
             <div id="post-status" class="status" hidden></div>
           </div>
