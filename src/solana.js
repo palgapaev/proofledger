@@ -149,7 +149,7 @@ export async function simulateMemo(signerAddress, text) {
 
 // Asks the wallet to sign, then sends to devnet ourselves (so it always goes to devnet).
 // Falls back to "sign and send" for wallets that cannot only sign. Returns the signature.
-export async function sendMemo({ wallet, account }, text) {
+export async function sendMemo({ wallet, account }, text, onSigned) {
   // Always tell the wallet it is devnet – otherwise it may check the transaction on mainnet
   const chain = devnetChainOf(wallet, account)
   if (!chain) throw new Error('WALLET_NO_DEVNET')
@@ -160,6 +160,7 @@ export async function sendMemo({ wallet, account }, text) {
   if (signFeature) {
     const [output] = await signFeature.signTransaction({ account, chain, transaction: bytes })
     if (!output) throw new Error('NO_SIGNATURE')
+    onSigned?.()
     const signed = getTransactionDecoder().decode(output.signedTransaction)
     const wire = getBase64Decoder().decode(output.signedTransaction)
     lastSendStartedAt = performance.now()
@@ -177,6 +178,7 @@ export async function sendMemo({ wallet, account }, text) {
   lastSendStartedAt = performance.now()
   const [output] = await sendFeature.signAndSendTransaction({ account, chain, transaction: bytes })
   if (!output) throw new Error('NO_SIGNATURE')
+  onSigned?.()
   return getBase58Decoder().decode(output.signature)
 }
 

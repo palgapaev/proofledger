@@ -276,6 +276,7 @@ $('#import-input').addEventListener('change', async () => {
       return
     }
     ledger = data
+    setDownloadedCount(ledger.entries.length) // this file already holds every entry
     saveLedger()
     showLedger()
   } catch (err) {
@@ -395,6 +396,7 @@ function renderJournal() {
   $('#empty-journal').hidden = count > 0
   $('#entry-count').textContent = count ? `${count} ${count === 1 ? 'entry' : 'entries'}` : ''
   renderBalances()
+  updateDownloadReminder()
   updateSteps()
 }
 
@@ -467,6 +469,72 @@ $('#reverse-cancel').addEventListener('click', () => {
   $('#post-status').hidden = true
 })
 
+// ---------- Posting steps: Fingerprint → Signed → Sent → Confirmed ----------
+const STEPS = ['fingerprint', 'signed', 'sent', 'confirmed']
+let stepStartedAt = 0
+
+function stepsStart() {
+  const items = $('#post-steps').children
+  for (const li of items) {
+    li.dataset.state = 'todo'
+    li.querySelector('.step-time').textContent = ''
+  }
+  items[0].dataset.state = 'current'
+  $('#post-steps').hidden = false
+  stepStartedAt = performance.now()
+}
+
+// Marks a step as done and shows how long it took. `at` = when it really finished (optional)
+function stepDone(name, at = performance.now()) {
+  const items = $('#post-steps').children
+  const i = STEPS.indexOf(name)
+  items[i].dataset.state = 'done'
+  items[i].querySelector('.step-time').textContent = `${(Math.max(0, at - stepStartedAt) / 1000).toFixed(2)} s`
+  stepStartedAt = at
+  if (items[i + 1]) items[i + 1].dataset.state = 'current'
+}
+
+function stepsFailed() {
+  const current = $('#post-steps li[data-state="current"]')
+  if (current) current.dataset.state = 'failed'
+}
+
+// ---------- Reminder: download the ledger file ----------
+// Remembers how many entries the last downloaded file had (per ledger, in this browser)
+const downloadedKey = () => `proofledger-downloaded-${ledger.ledgerId}`
+
+function getDownloadedCount() {
+  try {
+    return Number(localStorage.getItem(downloadedKey())) || 0
+  } catch {
+    return 0
+  }
+}
+
+function setDownloadedCount(n) {
+  try {
+    localStorage.setItem(downloadedKey(), String(n))
+  } catch {
+    // ignore
+  }
+}
+
+function updateDownloadReminder() {
+  const missing = ledger.entries.length - getDownloadedCount()
+  $('#download-reminder').hidden = missing <= 0
+  if (missing > 0) {
+    $('#download-reminder-text').textContent =
+      `${missing} ${missing === 1 ? 'entry is' : 'entries are'} not in a downloaded ledger file yet. ` +
+      'Download it now: it is the only full copy, and your auditor needs it.'
+  }
+}
+
+function downloadLedgerFile() {
+  download(L.ledgerToJson(ledger), `${fileSafe(ledger.company)}-ledger.json`, 'application/json')
+  setDownloadedCount(ledger.entries.length)
+  updateDownloadReminder()
+}
+
 // ---------- 4. Post an entry ----------
 function readForm() {
   const date = $('#entry-date').value
@@ -511,9 +579,11 @@ $('#post-btn').addEventListener('click', async () => {
   posting = true
   button.disabled = true
   button.textContent = 'Posting…'
+  stepsStart()
   try {
     entry.hash = await L.nextEntryHash(ledger, entry)
     const memo = L.memoText(ledger.ledgerId, entry.n, entry.hash)
+    stepDone('fingerprint')
 
     showStatus(status, 'info', 'Checking the transaction with Solana…')
     const problem = await solana.simulateMemo(connection.account.address, memo)
@@ -522,6 +592,7 @@ $('#post-btn').addEventListener('click', async () => {
         href: solana.FAUCET_URL,
         text: 'Open the faucet',
       })
+      stepsFailed()
       return
     }
     if (problem) throw new Error(problem)
@@ -529,20 +600,22 @@ $('#post-btn').addEventListener('click', async () => {
     showStatus(status, 'info', 'Approve the transaction in your wallet…')
     let sig
     try {
-      sig = await solana.sendMemo(connection, memo)
+      sig = await solana.sendMemo(connection, memo, () => stepDone('signed'))
     } catch (err) {
       if (err.message !== 'BLOCKHASH') throw err
       showStatus(status, 'info', 'Devnet was busy – trying once more…')
       await new Promise((r) => setTimeout(r, 1500))
-      sig = await solana.sendMemo(connection, memo) // the wallet may ask to approve again
+      sig = await solana.sendMemo(connection, memo, () => stepDone('signed')) // the wallet may ask to approve again
     }
     entry.signature = sig
+    stepDone('sent')
 
     showStatus(status, 'info', 'Sent. Waiting for Solana to confirm…')
     let confirmed = true
     try {
       entry.postedAt = await solana.waitForConfirmation(sig)
       entry.sealMs = Math.round(solana.lastConfirmedAt - solana.lastSendStartedAt)
+      stepDone('confirmed', solana.lastConfirmedAt)
     } catch (err) {
       if (err.message === 'TX_FAILED') throw err
       confirmed = false
@@ -568,6 +641,7 @@ $('#post-btn').addEventListener('click', async () => {
     }
   } catch (err) {
     console.error(err)
+    stepsFailed()
     showStatus(status, 'error', friendlyError(err))
   } finally {
     posting = false
@@ -577,9 +651,8 @@ $('#post-btn').addEventListener('click', async () => {
 })
 
 // ---------- Downloads ----------
-$('#download-json-btn').addEventListener('click', () => {
-  download(L.ledgerToJson(ledger), `${fileSafe(ledger.company)}-ledger.json`, 'application/json')
-})
+$('#download-json-btn').addEventListener('click', downloadLedgerFile)
+$('#download-reminder-btn').addEventListener('click', downloadLedgerFile)
 $('#download-csv-btn').addEventListener('click', () => {
   // BOM so Excel reads € and Estonian letters correctly
   download('﻿' + L.ledgerToCsv(ledger), `${fileSafe(ledger.company)}-journal.csv`, 'text/csv')

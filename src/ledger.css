@@ -463,3 +463,108 @@ a.seal-link {
   font-weight: 600;
   font-size: 0.9rem;
 }
+
+/* ----- Posting steps: Fingerprint → Signed → Sent → Confirmed ----- */
+.post-steps {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--hash-bg);
+}
+.post-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.step-dot {
+  flex: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--rule-strong);
+}
+.step-time {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.post-steps li[data-state='current'],
+.post-steps li[data-state='done'] {
+  color: var(--text);
+}
+.post-steps li[data-state='current'] .step-dot {
+  border-color: var(--accent);
+  animation: step-pulse 1s ease-in-out infinite;
+}
+.post-steps li[data-state='done'] .step-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.post-steps li[data-state='done'] .step-dot::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 10px;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.post-steps li[data-state='failed'] {
+  color: var(--error);
+}
+.post-steps li[data-state='failed'] .step-dot {
+  border-color: var(--error);
+}
+@keyframes step-pulse {
+  50% {
+    box-shadow: 0 0 0 5px var(--accent-soft);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-steps li[data-state='current'] .step-dot {
+    animation: none;
+  }
+}
+@media (max-width: 720px) {
+  .post-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .post-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ----- Reminder to download the ledger file ----- */
+.download-reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: var(--pending-bg);
+  color: var(--pending);
+  border: 1px solid var(--pending-border);
+}
+.download-reminder .small-btn {
+  flex: none;
+}
