@@ -230,10 +230,10 @@ a {
 /* ----- Hero: headline + the big stamp ----- */
 .hero {
   display: grid;
-  grid-template-columns: 1fr 190px;
+  grid-template-columns: 1fr 140px;
   align-items: center;
   gap: 32px;
-  padding: 56px 0 28px;
+  padding: 44px 0 24px;
 }
 h1 {
   font-family: 'Space Grotesk', system-ui, sans-serif;
@@ -245,14 +245,28 @@ h1 {
   max-width: 13ch;
 }
 .lead {
-  font-size: 1.125rem;
+  font-size: 1.2rem;
+  line-height: 1.6;
   color: var(--muted);
   margin: 0;
-  max-width: 56ch;
+  max-width: 54ch;
+}
+/* Page title as a small blue label in the logo type (Ledger / Audit) */
+.hero h1.eyebrow {
+  margin: 0 0 14px;
+  max-width: none;
+  font-family: 'Anybody', 'Space Grotesk', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 150, 'wght' 900;
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 .hero-stamp {
-  width: 190px;
-  height: 190px;
+  width: 140px;
+  height: 140px;
   transform: rotate(-11deg);
   opacity: 0.92;
 }
