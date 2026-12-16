@@ -9,11 +9,12 @@ later or backdated.
 Course: Bitcoin and Blockchain Practical Course (VŠE Prague, Erasmus).
 Team: Otto-Villem Valmas (building), Sten Tristan Laur (planning, testing, presentation).
 Presentation: 15 December 2026. Budget: €0.
+Live app: https://proofledger-vse.vercel.app (Vercel, deployed from `main`).
 
 History: started as ProofStamp (file timestamps in Bitcoin via OpenTimestamps, kept in the git tag
 `proofstamp-bitcoin`). Teacher feedback on 25 Nov: Bitcoin is too slow, use Solana, make it
 less general. On 2 Dec the brief became "Solana + business/accounting", so we chose this
-audit-trail ledger. Built on the `solana-ledger` branch.
+audit-trail ledger. Built on the `solana-ledger` branch, merged into `main` on 16 Dec.
 
 ## How it works
 1. Bookkeeper connects the company wallet (Phantom, devnet) and creates a ledger
@@ -74,6 +75,16 @@ Audit results:
   entry (stamp animation on posting, off with reduced motion), trial balance with debit
   and credit columns and a double rule under the totals, audit rows with intact (green),
   warning (amber), broken (red) or missing seals. Seal graphics: src/seals.js.
+- Final polish 16 Dec:
+  - Posting progress: Fingerprint → Signed → Sent → Confirmed, each step with its real
+    time, and a green bar (#51DC41) that moves only as the real steps finish.
+  - "Sealed in 0.9 s": time from sending the transaction to Solana confirming it.
+  - Reminder to download the ledger file when it has entries that are not in a
+    downloaded file yet (the file is the only full copy).
+  - Phone layout: journal and audit rows become cards, buttons stack.
+  - Empty form fields (no example texts), "Your company name" placeholder.
+  - Friendly "no SOL" message also for devnet's newer InvalidAccountForFee error.
+  - Old ProofStamp files (OpenTimestamps library, Bitcoin pages) removed.
 
 ## File structure
 - index.html – page layout (Ledger, Audit, How it works)
@@ -98,16 +109,15 @@ Audit results:
   wrong address → NO SEALS FOUND, invalid address → clear error. Dark mode + phone OK.
 - Unit tests of the logic incl. REPLACED, SEALED TWICE, POSTED LATE, wrong secret key.
 
-## Next
-- [ ] `npm install` on the Mac (new Solana packages)
-- [ ] Phantom: Testnet Mode on, Solana Devnet selected, get free SOL from faucet.solana.com
-- [ ] First real devnet test: post 1 entry, open "View on Solana", run an audit
-- [ ] Deploy (push the branch → Vercel preview, or merge to main)
-- [ ] Update the slides: problem (books can be rewritten), Solana instead of Bitcoin,
-      new success criteria
-- [ ] 5 classmates test it
-- [ ] Dec 13: post the demo ledger, record a backup video
-- [ ] Dec 14: test on school Wi-Fi, rehearse
+## Tested on real Solana devnet (16 Dec, live site)
+- Built-in test wallet: connect, balance, create ledger.
+- Posted entries are sealed in about 1 second (measured 0.9 – 1.3 s).
+- Reversal (storno) of an entry; trial balance stays balanced.
+- Clean audit → ALL ENTRIES VERIFIED.
+- Tampered file (amount 1,200 → 12,000, one entry deleted, fake entry added) →
+  CHANGED / DELETED / NOT ON BLOCKCHAIN on exactly those rows, the rest stay green.
+- Wallet without SOL → friendly message with a faucet link.
+- Phone layout and dark mode.
 
 ## Demo script
 1. Post 5 entries (all green on Audit).
@@ -125,6 +135,6 @@ Audit results:
 
 ## How to run locally
     cd ~/Projects/proofledger
-    git checkout solana-ledger
+    git pull
     npm install   (once, after new libraries)
     npm run dev   → open http://localhost:5173 in Chrome with Phantom
