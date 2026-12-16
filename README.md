@@ -40,6 +40,7 @@ Build for hosting (e.g. Vercel): `npm run build` → the `dist` folder.
 | src/seals.js | Seal graphics for the ledger margin and audit results |
 | src/style.css, src/ledger.css, src/verify.css | Styles, light and dark mode |
 | src/theme.js | Dark mode switch |
+| src/dots.js | Dotted background that moves gently away from the mouse |
 | PROJECT_NOTES.md | Decisions, testing, known limits, demo script |
 
 Only fingerprints go on the blockchain, never amounts, names or descriptions.

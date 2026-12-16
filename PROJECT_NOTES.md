@@ -96,6 +96,7 @@ Audit results:
 - src/app.js + src/ledger.css – tabs + Ledger page
 - src/audit.js + src/verify.css – Audit page
 - src/style.css + src/theme.js – main styles, dark mode
+- src/dots.js – dotted background that moves away from the mouse (redraws only while moving)
 - public/favicon.svg – blue seal tab icon
 
 ## Tested (7 Dec, in a simulator – devnet itself was not reachable from the build machine)

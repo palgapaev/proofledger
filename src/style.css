@@ -70,6 +70,16 @@
   box-sizing: border-box;
 }
 
+/* Dotted background (drawn by src/dots.js), behind everything */
+.bg-dots {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
 /* Make sure "hidden" always hides, even if a class sets display */
 [hidden] {
   display: none !important;

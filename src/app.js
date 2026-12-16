@@ -1,6 +1,7 @@
 // ProofLedger – tabs + Ledger page (the bookkeeper's side)
 import './style.css'
 import './ledger.css'
+import './dots.js'
 import * as solana from './solana.js'
 import * as L from './ledger.js'
 import { connectTestWallet } from './test-wallet.js'
