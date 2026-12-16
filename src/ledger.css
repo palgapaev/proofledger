@@ -1,0 +1,457 @@
+/* ProofLedger – Ledger page: progress rail, wallet, journal slip, ledger book, seals */
+
+/* ----- Progress rail: Connect wallet → Start the ledger → Post entries ----- */
+.progress {
+  list-style: none;
+  margin: 8px 0 6px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.progress li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.progress li + li::before {
+  content: '';
+  width: 40px;
+  height: 2px;
+  background: var(--rule-strong);
+  border-radius: 2px;
+}
+.progress .dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--rule-strong);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.85rem;
+  position: relative;
+}
+.progress li[data-state='current'] {
+  color: var(--text);
+}
+.progress li[data-state='current'] .dot {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.progress li[data-state='done'] .dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: transparent;
+}
+/* check mark inside a finished step */
+.progress li[data-state='done'] .dot::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 11px;
+  border: solid var(--on-accent);
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+/* ----- Wallet ----- */
+.wallet-card .muted {
+  margin: 0;
+  max-width: 60ch;
+}
+.hint {
+  margin-top: 12px !important;
+}
+.wallet-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px 20px;
+  align-items: center;
+}
+.wallet-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.wallet-avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--accent) 0 44%, transparent 45%),
+    repeating-conic-gradient(var(--accent) 0 8deg, transparent 8deg 16deg);
+  -webkit-mask: radial-gradient(circle, #000 0 64%, transparent 65%);
+  mask: radial-gradient(circle, #000 0 64%, transparent 65%);
+}
+.wallet-name {
+  font-weight: 600;
+}
+.address {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.address:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.wallet-side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.balance-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.sol-help {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background: var(--pending-bg);
+  border: 1px solid var(--pending-border);
+}
+.sol-help .muted {
+  color: var(--pending);
+  margin-right: auto;
+}
+#airdrop-status {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+/* ----- Setup ----- */
+#setup-card .form-field {
+  max-width: 420px;
+}
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ----- Ledger header ----- */
+.ledger-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 34px;
+}
+.company-name {
+  font-size: 1.9rem;
+  letter-spacing: -0.03em;
+  margin: 0 0 2px;
+}
+.ledger-id {
+  font-weight: 600;
+  color: var(--text);
+}
+.head-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.keep-note {
+  margin: 8px 0 0;
+  max-width: 70ch;
+}
+
+/* ----- Journal slip with a T-account ----- */
+.slip-top {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 14px;
+}
+.t-account {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 22px 0 18px;
+  border-top: 2px solid var(--text);
+}
+.t-side {
+  padding: 12px 20px 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.t-side + .t-side {
+  padding: 12px 0 14px 20px;
+  border-left: 2px solid var(--text);
+}
+.t-head {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-align: center;
+}
+.t-amount {
+  align-self: flex-end;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--muted);
+  transition: color 0.15s;
+}
+.t-amount.filled {
+  color: var(--text);
+}
+.slip-bottom {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 14px;
+  align-items: end;
+}
+.amount-input {
+  position: relative;
+  display: block;
+}
+.amount-input input {
+  padding-right: 52px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.amount-input .unit {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.post-btn {
+  width: 100%;
+}
+.reverse-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-control);
+  background: var(--pending-bg);
+  color: var(--pending);
+  border: 1px solid var(--pending-border);
+}
+
+/* ----- The ledger book (journal + trial balance + audit rows) ----- */
+.table-wrap {
+  position: relative; /* keeps the hidden screen-reader labels inside the scroll box */
+  overflow-x: auto;
+  margin: 0 -6px;
+  padding: 0 6px;
+}
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+.ledger-table th {
+  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 10px 10px;
+  border-bottom: 2px solid var(--text);
+  white-space: nowrap;
+}
+.ledger-table td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+/* the red-blue ruled margin of a ledger page, drawn in blue */
+.ledger-table .seal-col,
+.ledger-table td.seal-cell {
+  width: 52px;
+  padding-left: 0;
+  padding-right: 8px;
+  border-right: 3px double var(--rule-strong);
+  text-align: center;
+}
+.ledger-table td.seal-cell {
+  padding-top: 8px;
+  padding-bottom: 6px;
+}
+.ledger-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.ledger-table .no {
+  color: var(--muted);
+  font-weight: 600;
+}
+.ledger-table .nowrap {
+  white-space: nowrap;
+}
+.ledger-table .amount {
+  font-weight: 700;
+}
+.ledger-table .sealed {
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ledger-table .sealed a {
+  display: block;
+  font-weight: 600;
+}
+.ledger-table tr.reversed td:not(.seal-cell) {
+  color: var(--muted);
+}
+.ledger-table tr.reversed .amount {
+  text-decoration: line-through;
+}
+.tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--neutral-bg);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.empty {
+  margin: 4px 0 0;
+  padding: 22px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Trial balance: double rule under the totals, the way accountants close a column */
+.trial tfoot td {
+  font-weight: 700;
+  border-top: 1px solid var(--text);
+  border-bottom: 4px double var(--text);
+}
+
+.quiet-link {
+  display: block;
+  margin: 28px auto 0;
+  color: var(--muted);
+  font-weight: 500;
+}
+.quiet-link:hover {
+  color: var(--accent);
+}
+
+/* ----- Seal marks in the margin ----- */
+.seal-mark {
+  display: inline-flex;
+  color: var(--stamp);
+}
+.seal-mark svg {
+  display: block;
+}
+.seal-mark .s-ring {
+  fill: none;
+  stroke: currentColor;
+}
+.seal-mark .s-fill {
+  fill: currentColor;
+}
+.seal-mark .s-mark,
+.seal-mark .s-crack {
+  fill: none;
+  stroke: var(--card);
+}
+.seal-mark .s-line {
+  stroke: currentColor;
+}
+.seal-mark.ok {
+  color: var(--success);
+}
+.seal-mark.warn {
+  color: var(--pending);
+}
+.seal-mark.broken,
+.seal-mark.missing {
+  color: var(--error);
+}
+.seal-mark.none {
+  color: var(--rule-strong);
+}
+a.seal-link {
+  display: inline-flex;
+  border-radius: 50%;
+}
+
+/* The one animation: a new entry gets stamped */
+.seal-mark.stamping svg {
+  animation: stamp 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    scale: 1.9;
+  }
+  60% {
+    opacity: 1;
+    scale: 0.92;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seal-mark.stamping svg {
+    animation: none;
+  }
+}
+
+/* ----- Phones ----- */
+@media (max-width: 720px) {
+  .progress {
+    font-size: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .progress li + li::before {
+    width: 16px;
+  }
+  .slip-top,
+  .slip-bottom {
+    grid-template-columns: 1fr;
+  }
+  .wallet-row {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .progress li:not([data-state='current']) {
+    font-size: 0;
+    gap: 0;
+  }
+  .progress li:not([data-state='current']) .dot {
+    font-size: 0.85rem;
+  }
+  .t-side {
+    padding-right: 12px;
+  }
+  .t-side + .t-side {
+    padding-left: 12px;
+  }
+}

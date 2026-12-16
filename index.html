@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ProofStamp – prove your file existed</title>
-    <meta name="description" content="Prove that a file existed at a certain time and has not been changed, using the Bitcoin blockchain. Free, private, no account." />
+    <title>ProofLedger – tamper-proof bookkeeping on Solana</title>
+    <meta name="description" content="Every journal entry is sealed on the Solana blockchain when it is posted. Auditors can check that nothing was changed, deleted or added later." />
     <!-- Apply a saved dark-mode choice before the page is drawn (no flash) -->
     <script>
       try {
@@ -18,26 +18,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-    <!-- OpenTimestamps browser library (same file opentimestamps.org uses) -->
-    <script src="/vendor/opentimestamps.min.js"></script>
   </head>
   <body>
     <div class="flag-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
 
     <header class="site-header">
       <div class="container header-inner">
-        <a class="logo" href="/" aria-label="ProofStamp home">
+        <a class="logo" href="/" aria-label="ProofLedger home">
           <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
             <circle class="seal-ring" cx="17" cy="17" r="15.5" stroke-width="1.5" stroke-dasharray="2.2 2.2" />
             <circle class="seal-fill" cx="17" cy="17" r="12" />
             <path class="seal-check" d="M11.5 17.3l3.6 3.6 7.4-7.6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <span class="logo-text">proof<span>stamp</span></span>
+          <span class="logo-text">proof<span>ledger</span></span>
         </a>
         <div class="header-actions">
           <nav class="tabs">
-            <button class="tab active" data-tab="stamp" type="button">Stamp</button>
-            <button class="tab" data-tab="verify" type="button">Verify</button>
+            <button class="tab active" data-tab="ledger" type="button">Ledger</button>
+            <button class="tab" data-tab="audit" type="button">Audit</button>
           </nav>
           <button id="theme-btn" class="icon-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
             <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -52,161 +50,352 @@
       </div>
     </header>
 
+    <!-- Shared ink texture for the big stamps -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="ink">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" />
+      </filter>
+    </svg>
+
     <main class="container">
-      <!-- ===== STAMP ===== -->
-      <section id="stamp-view">
-        <div class="badge"><span class="badge-dot"></span>Secured by the Bitcoin blockchain</div>
-        <h1>SIGN THE FILE</h1>
-        <p class="lead">Drop any file.</p>
+      <!-- ===== LEDGER (bookkeeper) ===== -->
+      <section id="ledger-view">
+        <div class="hero">
+          <div class="hero-text">
+            <h1>SUBMIT YOUR ACCOUNTING DATA</h1>
+            <p class="lead">
+              Every journal entry is sealed on Solana the moment it is posted. After that, nobody can
+              change, delete or backdate it without the auditor seeing it.
+            </p>
+          </div>
+          <svg class="hero-stamp" viewBox="0 0 200 200" role="img" aria-label="Stamp: sealed on Solana">
+            <defs>
+              <path id="ring-ledger" d="M100,100 m-73,0 a73,73 0 1,1 146,0 a73,73 0 1,1 -146,0" />
+            </defs>
+            <g filter="url(#ink)">
+              <circle cx="100" cy="100" r="94" class="stamp-line" stroke-width="3.5" />
+              <circle cx="100" cy="100" r="86" class="stamp-line" stroke-width="1.2" />
+              <text class="stamp-text"><textPath href="#ring-ledger" textLength="455" lengthAdjust="spacing">SEALED ON SOLANA • EVERY ENTRY • DEVNET •</textPath></text>
+              <circle cx="100" cy="100" r="58" class="stamp-line" stroke-width="1.2" stroke-dasharray="3 3.2" />
+              <circle cx="100" cy="100" r="47" class="stamp-fill" />
+              <path d="M79 101l14 14 28-29" class="stamp-check" stroke-width="9" />
+            </g>
+          </svg>
+        </div>
 
-        <label id="drop-zone" class="drop-zone" for="file-input">
-          <input type="file" id="file-input" hidden />
-          <span class="drop-icon" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-              <path d="M14 3v5h5" />
-              <path d="M12 17v-6" />
-              <path d="M9.5 13.5 12 11l2.5 2.5" />
-            </svg>
-          </span>
-          <strong>Drop a file here</strong>
-          <span class="muted">or click to choose one</span>
-          <span class="muted small privacy-line">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="5" y="11" width="14" height="10" rx="2" />
-              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-            </svg>
-            Your file never leaves your computer.
-          </span>
-        </label>
+        <ol class="progress" id="progress" aria-label="Steps">
+          <li data-step="wallet" data-state="current"><span class="dot">1</span>Connect wallet</li>
+          <li data-step="ledger" data-state="todo"><span class="dot">2</span>Start the ledger</li>
+          <li data-step="entries" data-state="todo"><span class="dot">3</span>Post entries</li>
+        </ol>
 
-        <div id="result" class="card" hidden>
-          <div class="file-row">
-            <div>
-              <div id="file-name" class="file-name"></div>
-              <div id="file-size" class="muted small"></div>
+        <!-- Wallet -->
+        <div id="wallet-card" class="sheet wallet-card">
+          <div id="wallet-off">
+            <h2 class="sheet-title">Connect the company wallet</h2>
+            <p class="muted">
+              The company signs every entry with its Solana wallet. Everything runs on Solana Devnet,
+              the free test network.
+            </p>
+            <div class="button-row">
+              <button id="connect-btn" class="primary-btn" type="button">Connect wallet</button>
+              <button id="test-wallet-btn" class="secondary-btn" type="button">Use the built-in test wallet</button>
             </div>
-            <button id="reset-btn" class="link-btn" type="button">Choose another file</button>
+            <p class="muted small hint">No Phantom or MetaMask? The built-in test wallet works right away, without an extension.</p>
+            <div id="wallet-status" class="status" hidden></div>
+          </div>
+          <div id="wallet-on" class="wallet-row" hidden>
+            <div class="wallet-id">
+              <span class="wallet-avatar" aria-hidden="true"></span>
+              <div>
+                <div class="wallet-name" id="wallet-name"></div>
+                <a id="wallet-address" class="address" target="_blank" rel="noopener"></a>
+              </div>
+            </div>
+            <div class="wallet-side">
+              <span id="wallet-balance" class="balance-pill"></span>
+              <button id="disconnect-btn" class="link-btn" type="button">Disconnect</button>
+            </div>
+            <div id="sol-help" class="sol-help" hidden>
+              <span class="muted small">The wallet needs a little test SOL to pay network fees.</span>
+              <button id="airdrop-btn" class="small-btn" type="button">Get 1 test SOL</button>
+              <button id="copy-address-btn" class="small-btn" type="button">Copy address</button>
+              <a id="faucet-link" class="small" target="_blank" rel="noopener">Devnet faucet</a>
+            </div>
+            <div id="airdrop-status" class="status" hidden></div>
+          </div>
+        </div>
+
+        <!-- Start or continue a ledger -->
+        <div id="setup-card" class="sheet" hidden>
+          <h2 class="sheet-title">Start the company's ledger</h2>
+          <label class="form-field">
+            <span class="field-label">Company name</span>
+            <input id="company-input" type="text" placeholder="Valmas Lighting OÜ" maxlength="80" />
+          </label>
+          <div class="button-row">
+            <button id="create-btn" class="primary-btn" type="button">Create ledger</button>
+            <label class="secondary-btn file-btn" for="import-input">
+              Continue from a ledger file
+              <input id="import-input" type="file" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <div id="setup-status" class="status" hidden></div>
+        </div>
+
+        <!-- The ledger -->
+        <div id="ledger-area" hidden>
+          <div class="ledger-head">
+            <div>
+              <h2 id="company-name" class="company-name"></h2>
+              <div class="muted small">Ledger <span id="ledger-id" class="ledger-id"></span></div>
+            </div>
+            <div class="head-actions">
+              <button id="download-json-btn" class="small-btn" type="button">Download ledger file</button>
+              <button id="download-csv-btn" class="small-btn" type="button">Download CSV</button>
+            </div>
+          </div>
+          <p class="muted small keep-note">
+            Give the ledger file to your auditor and keep a copy. It holds the ledger's secret key,
+            which keeps the fingerprints private.
+          </p>
+
+          <!-- New entry: a journal slip with a T-account -->
+          <div class="sheet slip">
+            <h2 class="sheet-title">New journal entry</h2>
+            <div id="reverse-banner" class="reverse-banner" hidden>
+              <span id="reverse-text"></span>
+              <button id="reverse-cancel" class="link-btn" type="button">Cancel</button>
+            </div>
+            <div class="slip-top">
+              <label class="form-field">
+                <span class="field-label">Date</span>
+                <input id="entry-date" type="date" />
+              </label>
+              <label class="form-field grow">
+                <span class="field-label">Description</span>
+                <input id="entry-description" type="text" maxlength="120" placeholder="Rent of lighting equipment, December" />
+              </label>
+            </div>
+
+            <div class="t-account">
+              <div class="t-side">
+                <div class="t-head">Debit</div>
+                <label class="form-field">
+                  <span class="field-label">Account</span>
+                  <input id="entry-debit" type="text" list="account-list" maxlength="60" placeholder="Rent expense" />
+                </label>
+                <div class="t-amount" id="t-debit-amount">0.00 €</div>
+              </div>
+              <div class="t-side">
+                <div class="t-head">Credit</div>
+                <label class="form-field">
+                  <span class="field-label">Account</span>
+                  <input id="entry-credit" type="text" list="account-list" maxlength="60" placeholder="Bank" />
+                </label>
+                <div class="t-amount" id="t-credit-amount">0.00 €</div>
+              </div>
+            </div>
+
+            <div class="slip-bottom">
+              <label class="form-field amount-field">
+                <span class="field-label">Amount</span>
+                <span class="amount-input">
+                  <input id="entry-amount" type="text" inputmode="decimal" placeholder="1200.00" />
+                  <span class="unit">EUR</span>
+                </span>
+              </label>
+              <button id="post-btn" class="primary-btn post-btn" type="button">Post and seal on Solana</button>
+            </div>
+            <datalist id="account-list"></datalist>
+            <div id="post-status" class="status" hidden></div>
           </div>
 
-          <div class="field-label">Fingerprint (SHA-256)</div>
-          <div class="hash-row">
-            <code id="file-hash" class="hash">…</code>
-            <button id="copy-btn" class="small-btn" type="button">Copy</button>
+          <!-- Journal: the ledger book -->
+          <div class="sheet book">
+            <h2 class="sheet-title">Journal <span id="entry-count" class="count"></span></h2>
+            <p id="empty-journal" class="empty">
+              No entries yet. Post the first one above: it gets its seal here and can never be edited
+              again.
+            </p>
+            <div class="table-wrap">
+              <table id="journal-table" class="ledger-table" hidden>
+                <thead>
+                  <tr>
+                    <th class="seal-col"><span class="sr-only">Seal</span></th>
+                    <th>No</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Debit</th>
+                    <th>Credit</th>
+                    <th class="num">Amount</th>
+                    <th>Sealed</th>
+                    <th><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="journal-body"></tbody>
+              </table>
+            </div>
           </div>
 
-          <button id="stamp-btn" class="primary-btn" type="button" disabled>Stamp in Bitcoin</button>
-          <div id="status" class="status" hidden></div>
-          <button id="download-btn" class="secondary-btn" type="button" hidden>
-            Download proof again (.ots)
-          </button>
+          <!-- Trial balance -->
+          <div class="sheet" id="balances-card" hidden>
+            <h2 class="sheet-title">Trial balance</h2>
+            <p class="muted small">In double-entry bookkeeping both columns always add up to the same total.</p>
+            <div class="table-wrap">
+              <table class="ledger-table trial">
+                <thead>
+                  <tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr>
+                </thead>
+                <tbody id="balances-body"></tbody>
+                <tfoot>
+                  <tr><td>Total</td><td id="balances-total" class="num"></td><td id="balances-total-credit" class="num"></td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <button id="new-ledger-btn" class="link-btn quiet-link" type="button">Start a new ledger</button>
         </div>
       </section>
 
-      <!-- ===== VERIFY ===== -->
-      <section id="verify-view" hidden>
-        <div class="badge"><span class="badge-dot"></span>Checked against the Bitcoin blockchain</div>
-        <h1>FILE VERIFICATION</h1>
-        <p class="lead">
-          Drop the original file and its .ots proof. ProofStamp checks the Bitcoin blockchain and
-          tells you when the file existed – and whether it has been changed.
-        </p>
-
-        <div class="verify-grid">
-          <label id="v-file-zone" class="drop-zone small-zone" for="v-file-input">
-            <input type="file" id="v-file-input" hidden />
-            <span class="zone-step">1</span>
-            <strong>Original file</strong>
-            <span id="v-file-label" class="muted small zone-file">Drop or click to choose</span>
-          </label>
-          <label id="v-ots-zone" class="drop-zone small-zone" for="v-ots-input">
-            <input type="file" id="v-ots-input" hidden />
-            <span class="zone-step">2</span>
-            <strong>Proof file (.ots)</strong>
-            <span id="v-ots-label" class="muted small zone-file">Drop or click to choose</span>
-          </label>
+      <!-- ===== AUDIT ===== -->
+      <section id="audit-view" hidden>
+        <div class="hero">
+          <div class="hero-text">
+            <h1>AUDIT THE BOOKS</h1>
+            <p class="lead">
+              Drop the company's ledger file and enter its official wallet address. ProofLedger reads
+              the seals from Solana and checks every entry.
+            </p>
+          </div>
+          <svg class="hero-stamp" viewBox="0 0 200 200" role="img" aria-label="Stamp: checked against Solana">
+            <defs>
+              <path id="ring-audit" d="M100,100 m-73,0 a73,73 0 1,1 146,0 a73,73 0 1,1 -146,0" />
+            </defs>
+            <g filter="url(#ink)">
+              <circle cx="100" cy="100" r="94" class="stamp-line" stroke-width="3.5" />
+              <circle cx="100" cy="100" r="86" class="stamp-line" stroke-width="1.2" />
+              <text class="stamp-text"><textPath href="#ring-audit" textLength="455" lengthAdjust="spacing">CHECKED AGAINST SOLANA • ENTRY BY ENTRY •</textPath></text>
+              <circle cx="100" cy="100" r="58" class="stamp-line" stroke-width="1.2" stroke-dasharray="3 3.2" />
+              <circle cx="100" cy="100" r="47" class="stamp-fill" />
+              <circle cx="96" cy="96" r="16" class="stamp-check" stroke-width="7" />
+              <path d="M108 108l12 12" class="stamp-check" stroke-width="8" />
+            </g>
+          </svg>
         </div>
-        <p class="muted small center">Tip: you can also drop both files at once into either box.</p>
 
-        <button id="verify-btn" class="primary-btn" type="button" disabled>Check in Bitcoin</button>
-
-        <div id="verdict" class="verdict" hidden>
-          <div id="verdict-title" class="verdict-title"></div>
-          <div id="verdict-text" class="verdict-text"></div>
+        <div class="audit-inputs">
+          <label id="a-file-zone" class="drop-zone" for="a-file-input">
+            <input type="file" id="a-file-input" accept=".json,application/json" hidden />
+            <span class="zone-title">Ledger file</span>
+            <span id="a-file-label" class="muted small zone-file">Drop the .json file here or click to choose</span>
+          </label>
+          <div class="sheet address-box">
+            <label class="form-field">
+              <span class="field-label">Company wallet address</span>
+              <input id="a-address" type="text" placeholder="Solana address" spellcheck="false" autocomplete="off" />
+            </label>
+            <span class="muted small">Use the address the company gave you officially, not only the one in the file.</span>
+          </div>
         </div>
-        <button id="v-download-btn" class="secondary-btn" type="button" hidden>
-          Download upgraded proof (.ots)
-        </button>
-        <button id="v-reset-btn" class="link-btn v-reset" type="button" hidden>
-          Check another file
-        </button>
+
+        <button id="audit-btn" class="primary-btn wide-btn" type="button" disabled>Check on Solana</button>
+
+        <div id="a-verdict" class="verdict" hidden>
+          <span id="a-verdict-seal" class="verdict-seal" aria-hidden="true"></span>
+          <div>
+            <div id="a-verdict-title" class="verdict-title"></div>
+            <div id="a-verdict-text" class="verdict-text"></div>
+          </div>
+        </div>
+
+        <div id="a-results" class="sheet book" hidden>
+          <h2 class="sheet-title">Entry by entry</h2>
+          <div class="table-wrap">
+            <table class="ledger-table audit-table">
+              <thead>
+                <tr>
+                  <th class="seal-col"><span class="sr-only">Seal</span></th>
+                  <th>No</th>
+                  <th>Result</th>
+                  <th>Entry</th>
+                  <th class="num">Amount</th>
+                  <th>Sealed</th>
+                </tr>
+              </thead>
+              <tbody id="a-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <button id="a-reset-btn" class="link-btn quiet-link" type="button" hidden>Check another ledger</button>
       </section>
 
       <!-- ===== HOW IT WORKS ===== -->
       <section class="how">
         <h2>How it works</h2>
-        <div class="steps">
-          <div class="step-card">
-            <span class="step-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                <path d="M6.5 8.5a6.5 6.5 0 0 1 11 0" />
-                <path d="M8 12.5a4 4 0 0 1 8 0c0 3-1 5.5-2.5 7.5" />
-                <path d="M12 12.5c0 3.5-1 6-3 8" />
-                <path d="M4.5 14.5c.6-1 1-2 1-3" />
-                <path d="M18.5 15c-.3 1.6-.9 3.1-1.7 4.4" />
-              </svg>
-            </span>
-            <div class="step-title">1. Fingerprint</div>
-            <div class="step-text">
-              Your browser calculates a unique SHA-256 code. Change one letter in the file and it is
-              completely different.
-            </div>
+        <ol class="timeline">
+          <li>
+            <span class="tl-dot">1</span>
+            <h3>Post</h3>
+            <p>
+              The bookkeeper posts a journal entry. The browser makes its SHA-256 fingerprint, which
+              also includes the previous entry's fingerprint, so the entries form a chain.
+            </p>
+          </li>
+          <li>
+            <span class="tl-dot">2</span>
+            <h3>Seal</h3>
+            <p>
+              The company wallet signs a Solana transaction that carries the fingerprint. It is
+              confirmed in about a second and gets a time no one can change.
+            </p>
+          </li>
+          <li>
+            <span class="tl-dot">3</span>
+            <h3>Audit</h3>
+            <p>
+              The auditor checks the ledger file against the seals on Solana. Each entry is marked as
+              unchanged, changed, deleted, added later or backdated.
+            </p>
+          </li>
+        </ol>
+        <div class="notes">
+          <div>
+            <h3>Corrections like real bookkeeping</h3>
+            <p>
+              A posted entry can never be edited. Mistakes are fixed with a reversing entry, which is
+              sealed too, so the full history stays visible.
+            </p>
           </div>
-          <div class="step-card">
-            <span class="step-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 19V5" />
-                <path d="M5 12l7-7 7 7" />
-              </svg>
-            </span>
-            <div class="step-title">2. Stamp</div>
-            <div class="step-text">
-              Only the fingerprint goes to the free OpenTimestamps servers, which write it into
-              Bitcoin. You keep a small .ots proof file.
-            </div>
+          <div>
+            <h3>Private by design</h3>
+            <p>
+              Only fingerprints go on the blockchain, never amounts, names or descriptions. A secret
+              key in the ledger file makes the fingerprints impossible to guess.
+            </p>
           </div>
-          <div class="step-card">
-            <span class="step-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" />
-                <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
-              </svg>
-            </span>
-            <div class="step-title">3. Bitcoin confirms</div>
-            <div class="step-text">
-              After a few hours your proof sits in a Bitcoin block. Anyone can check it on the
-              Verify page – no notary, company or government needed.
-            </div>
+          <div>
+            <h3>What it does not do</h3>
+            <p>
+              It cannot prove that an entry was correct when it was posted, and it cannot see
+              transactions that were never posted. Comparing with bank statements is still the
+              auditor's job.
+            </p>
           </div>
         </div>
-        <p class="privacy">
-          <strong>Private by design:</strong> your file is never uploaded. Only its fingerprint
-          leaves your computer, and the file cannot be rebuilt from it.
-        </p>
-        <p class="muted small">
-          Tip: on a Mac, .ots files may show up as "OpenDocument Template". That is just a name
-          clash with another program – don't open them, simply keep them.
-        </p>
       </section>
     </main>
 
     <footer class="container footer muted small">
-      ProofStamp – student project, Bitcoin and Blockchain course, VŠE Prague. Built on
-      OpenTimestamps and Bitcoin.
+      ProofLedger – student project, Bitcoin and Blockchain course, VŠE Prague. Built on Solana
+      (devnet).
     </footer>
 
-    <script type="module" src="/src/main.js"></script>
-    <script type="module" src="/src/verify.js"></script>
+    <script type="module" src="/src/app.js"></script>
+    <script type="module" src="/src/audit.js"></script>
     <script type="module" src="/src/theme.js"></script>
   </body>
 </html>

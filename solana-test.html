@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ProofStamp – Solana test</title>
+  </head>
+  <body>
+    <main class="container">
+      <h1>Solana devnet test</h1>
+      <p class="lead">Temporary test page: connect Phantom and send one test transaction.</p>
+      <button id="connect-btn" class="primary-btn" type="button">1. Connect wallet</button>
+      <p id="who" class="muted"></p>
+      <button id="send-btn" class="primary-btn" type="button" disabled>2. Send test transaction</button>
+      <pre id="log" class="hash" style="margin-top: 20px; white-space: pre-wrap; min-height: 120px"></pre>
+    </main>
+    <script type="module" src="/src/solana-test.js"></script>
+  </body>
+</html>
