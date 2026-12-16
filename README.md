@@ -20,7 +20,8 @@ Build for hosting (e.g. Vercel): `npm run build` → the `dist` folder.
 ## Use it
 
 1. Ledger tab: connect a Solana wallet (Phantom), or click "Use the built-in test
-   wallet". Get free test SOL with "Get 1 test SOL" or at https://faucet.solana.com.
+   wallet". A new test wallet automatically gets 0.02 test SOL from the built-in demo
+   faucet (src/sponsor.js); otherwise use "Get test SOL" or https://faucet.solana.com.
 2. Create the ledger, post journal entries (date, description, debit, credit, amount).
    Each entry is sealed on Solana in about a second. Mistakes are fixed with "Reverse".
 3. Download the ledger file (.json).
@@ -34,6 +35,7 @@ Build for hosting (e.g. Vercel): `npm run build` → the `dist` folder.
 | index.html | Page layout: Ledger, Audit, How it works |
 | src/ledger.js | Accounting logic: fingerprints (SHA-256 hash chain), memo format, audit comparison, trial balance, JSON/CSV export |
 | src/solana.js | Wallet connection, finding the memo program on devnet, sending and confirming transactions, reading seals |
+| src/sponsor.js | Demo faucet: a devnet sponsor wallet gives new wallets 0.02 test SOL |
 | src/test-wallet.js | Built-in devnet test wallet (no browser extension needed) |
 | src/app.js | Ledger page (bookkeeper side) |
 | src/audit.js | Audit page (auditor side) |

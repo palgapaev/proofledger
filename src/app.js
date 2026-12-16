@@ -8,6 +8,7 @@ import './network.js'
 import * as solana from './solana.js'
 import * as L from './ledger.js'
 import { connectTestWallet } from './test-wallet.js'
+import { giveTestSol, alreadyGiven } from './sponsor.js'
 import { sealMark, rotationFromHash } from './seals.js'
 
 const $ = (selector) => document.querySelector(selector)
@@ -88,7 +89,7 @@ function friendlyError(err) {
   if (text === 'WALLET_NO_DEVNET')
     return 'Your wallet does not offer Solana Devnet, so it would check the entry on Solana Mainnet. In MetaMask, turn on test networks in the settings and try again, or use Phantom.'
   if (text === 'BLOCKHASH') return 'Solana devnet was busy and did not accept the transaction in time. Nothing was posted. Please press Post again.'
-  if (text === 'NO_SOL') return 'The wallet has no test SOL to pay the network fee. Use "Get 1 test SOL" or the faucet, then try again.'
+  if (text === 'NO_SOL') return 'The wallet has no test SOL to pay the network fee. Use "Get test SOL" or the faucet, then try again.'
   if (text === 'NO_MEMO_PROGRAM') return 'Could not find the Solana memo program on devnet. Please send me a screenshot of the console (Cmd + Option + J).'
   if (text === 'TX_FAILED') return 'Solana rejected the transaction. Nothing was posted. Please try again.'
   if (/fetch|network|Failed to/i.test(text)) return 'Could not reach Solana devnet. Check your internet connection and try again.'
@@ -164,19 +165,50 @@ $('#test-wallet-btn').addEventListener('click', async () => {
   try {
     connection = await connectTestWallet()
     await showWallet()
+    await topUpNewTestWallet()
   } catch (err) {
     console.error(err)
     showStatus($('#wallet-status'), 'error', friendlyError(err))
   }
 })
 
+// A brand-new built-in test wallet gets 0.02 SOL from the demo faucet (src/sponsor.js),
+// so it can post right away – no public faucet, no GitHub login.
+async function topUpNewTestWallet() {
+  if (!connection?.wallet.isTestWallet) return
+  const addr = connection.account.address
+  if (alreadyGiven(addr)) return
+  const sol = await solana.getBalanceSol(addr).catch(() => null)
+  if (sol === null || sol >= 0.005) return
+  const status = $('#airdrop-status')
+  showStatus(status, 'info', 'New test wallet: getting free test SOL for it…')
+  try {
+    await giveTestSol(addr)
+    status.hidden = true
+  } catch (err) {
+    console.warn('[ProofLedger] demo faucet could not give SOL', err)
+    status.hidden = true // the "Get test SOL" button and the faucet link are still there
+  }
+  await refreshBalance()
+}
+
 $('#airdrop-btn').addEventListener('click', async () => {
   const button = $('#airdrop-btn')
   const status = $('#airdrop-status')
   button.disabled = true
-  button.textContent = 'Asking devnet…'
+  button.textContent = 'Getting test SOL…'
   try {
-    await solana.requestTestSol(connection.account.address)
+    // First the demo faucet (once per wallet), then devnet's own airdrop
+    let done = false
+    if (!alreadyGiven(connection.account.address)) {
+      try {
+        await giveTestSol(connection.account.address)
+        done = true
+      } catch (err) {
+        console.warn('[ProofLedger] demo faucet could not give SOL', err)
+      }
+    }
+    if (!done) await solana.requestTestSol(connection.account.address)
     status.hidden = true
     await refreshBalance()
   } catch (err) {
@@ -189,7 +221,7 @@ $('#airdrop-btn').addEventListener('click', async () => {
     )
   } finally {
     button.disabled = false
-    button.textContent = 'Get 1 test SOL'
+    button.textContent = 'Get test SOL'
   }
 })
 

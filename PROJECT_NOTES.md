@@ -85,6 +85,10 @@ Audit results:
   - Empty form fields (no example texts), "Your company name" placeholder.
   - Friendly "no SOL" message also for devnet's newer InvalidAccountForFee error.
   - Old ProofStamp files (OpenTimestamps library, Bitcoin pages) removed.
+  - Demo faucet (src/sponsor.js): a devnet sponsor wallet gives every new built-in
+    test wallet 0.02 SOL, because faucet.solana.com now needs a GitHub login. Its key is
+    public in the code on purpose (devnet SOL has no value); if it runs dry the app falls
+    back to devnet's airdrop. Refill the sponsor at faucet.solana.com. Never for mainnet.
 
 ## File structure
 - index.html – page layout (Ledger, Audit, How it works)
