@@ -135,7 +135,7 @@ export async function simulateMemo(signerAddress, text) {
   if (!value.err) return null
   const err = JSON.stringify(value.err, (_, v) => (typeof v === 'bigint' ? v.toString() : v))
   console.warn('[ProofLedger] simulation said:', err, value.logs)
-  if (/AccountNotFound|InsufficientFunds/i.test(err)) {
+  if (/AccountNotFound|InsufficientFunds|InvalidAccountForFee/i.test(err)) {
     // Double-check: if the wallet does have SOL, let the real transaction decide
     const sol = await getBalanceSol(signerAddress).catch(() => 0)
     return sol > 0 ? null : 'NO_SOL'
