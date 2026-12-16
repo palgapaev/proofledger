@@ -40,6 +40,10 @@ export const RPC_URL = 'https://api.devnet.solana.com'
 export const FAUCET_URL = 'https://faucet.solana.com'
 export const rpc = createSolanaRpc(RPC_URL)
 
+// Timing of the last seal (for "sealed in 0.9 s"): when it was sent and when Solana confirmed it
+export let lastSendStartedAt = 0
+export let lastConfirmedAt = 0
+
 // Memo programs we know, newest naming first. Devnet told us (7 Dec 2026) that the classic
 // MemoSq4… program does not exist there, so the app asks devnet which one does and uses it.
 export const MEMO_PROGRAMS = [
@@ -158,6 +162,7 @@ export async function sendMemo({ wallet, account }, text) {
     if (!output) throw new Error('NO_SIGNATURE')
     const signed = getTransactionDecoder().decode(output.signedTransaction)
     const wire = getBase64Decoder().decode(output.signedTransaction)
+    lastSendStartedAt = performance.now()
     try {
       await rpc.sendTransaction(wire, { encoding: 'base64', preflightCommitment: 'confirmed' }).send()
     } catch (err) {
@@ -169,6 +174,7 @@ export async function sendMemo({ wallet, account }, text) {
 
   const sendFeature = wallet.features[SolanaSignAndSendTransaction]
   if (!sendFeature) throw new Error('WALLET_CANNOT_SIGN')
+  lastSendStartedAt = performance.now()
   const [output] = await sendFeature.signAndSendTransaction({ account, chain, transaction: bytes })
   if (!output) throw new Error('NO_SIGNATURE')
   return getBase58Decoder().decode(output.signature)
@@ -201,6 +207,7 @@ export async function waitForConfirmation(sig, timeoutMs = 45000) {
     const status = value[0]
     if (status?.err) throw new Error('TX_FAILED')
     if (status && (status.confirmationStatus === 'confirmed' || status.confirmationStatus === 'finalized')) {
+      lastConfirmedAt = performance.now()
       try {
         const time = await rpc.getBlockTime(status.slot).send()
         return time == null ? Math.floor(Date.now() / 1000) : Number(time)
@@ -208,7 +215,7 @@ export async function waitForConfirmation(sig, timeoutMs = 45000) {
         return Math.floor(Date.now() / 1000)
       }
     }
-    await new Promise((r) => setTimeout(r, 1000))
+    await new Promise((r) => setTimeout(r, 400)) // check often, so the measured time is accurate
   }
   throw new Error('TIMEOUT')
 }

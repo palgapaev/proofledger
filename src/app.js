@@ -62,6 +62,11 @@ function formatTime(unixSeconds) {
   })
 }
 
+// 940 → "0.9 s"
+function sealSeconds(ms) {
+  return `${(ms / 1000).toFixed(1)} s`
+}
+
 function today() {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -349,6 +354,7 @@ function renderJournal() {
     sealed.className = 'sealed'
     const time = document.createElement('div')
     time.textContent = formatTime(e.postedAt)
+    if (e.sealMs) time.textContent += ` · sealed in ${sealSeconds(e.sealMs)}`
     sealed.append(time)
     if (e.signature) {
       const a = document.createElement('a')
@@ -536,6 +542,7 @@ $('#post-btn').addEventListener('click', async () => {
     let confirmed = true
     try {
       entry.postedAt = await solana.waitForConfirmation(sig)
+      entry.sealMs = Math.round(solana.lastConfirmedAt - solana.lastSendStartedAt)
     } catch (err) {
       if (err.message === 'TX_FAILED') throw err
       confirmed = false
@@ -549,7 +556,7 @@ $('#post-btn').addEventListener('click', async () => {
     renderJournal()
     refreshBalance()
     if (confirmed) {
-      showStatus(status, 'success', `Entry #${entry.n} is posted and sealed on Solana (${formatTime(entry.postedAt)}).`, {
+      showStatus(status, 'success', `Entry #${entry.n} is posted and sealed on Solana in ${sealSeconds(entry.sealMs)} (${formatTime(entry.postedAt)}).`, {
         href: solana.explorerTxUrl(sig),
         text: 'View on Solana Explorer',
       })
