@@ -6,13 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ProofLedger – tamper-proof bookkeeping on Solana</title>
     <meta name="description" content="Every journal entry is sealed on the Solana blockchain when it is posted. Auditors can check that nothing was changed, deleted or added later." />
-    <!-- Apply a saved dark-mode choice before the page is drawn (no flash) -->
+    <!-- Dark mode by default; light only if the visitor chose it (applied before drawing, no flash) -->
     <script>
       try {
-        if (localStorage.getItem('proofledger-theme') === 'dark') {
+        if (localStorage.getItem('proofledger-theme') !== 'light') {
           document.documentElement.setAttribute('data-theme', 'dark')
         }
-      } catch (e) {}
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark')
+      }
       // Opening animation (src/intro.js): once per session, never with "reduce motion"
       try {
         if (
