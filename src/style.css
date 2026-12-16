@@ -80,6 +80,79 @@
   pointer-events: none;
 }
 
+/* ----- Live Solana connection badge in the header (src/network.js) ----- */
+.net-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.net-label {
+  color: var(--text);
+}
+.net-slot {
+  font-weight: 500;
+}
+.net-dot {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #51dc41;
+}
+/* the pulse around the dot */
+.net-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: net-ping 1.6s ease-out infinite;
+}
+@keyframes net-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+.net-status[data-state='connecting'] .net-dot {
+  background: var(--pending);
+}
+.net-status[data-state='offline'] .net-dot {
+  background: var(--error);
+}
+.net-status[data-state='offline'] .net-dot::after {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .net-dot::after {
+    animation: none;
+  }
+}
+@media (max-width: 860px) {
+  .net-sep,
+  .net-slot {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .net-status {
+    display: none;
+  }
+}
+
 /* ----- Soft glow on cards that follows the mouse (src/glow.js) ----- */
 .sheet,
 .drop-zone {
