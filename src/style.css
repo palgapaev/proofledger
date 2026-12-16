@@ -80,6 +80,64 @@
   pointer-events: none;
 }
 
+/* ----- Opening animation (src/intro.js) ----- */
+html.intro-pending body > *:not(.intro-overlay) {
+  visibility: hidden;
+}
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  cursor: pointer;
+  transition: opacity 0.5s ease 0.1s;
+}
+.intro-overlay.out {
+  opacity: 0;
+  pointer-events: none;
+}
+.intro-overlay svg {
+  width: 170px;
+  height: 170px;
+  overflow: visible;
+  transition: transform 0.6s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.intro-dash {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.intro-overlay.ring .intro-dash {
+  opacity: 1;
+}
+.intro-fill {
+  fill: var(--accent);
+  transform-origin: 17px 17px;
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.intro-overlay.filled .intro-fill {
+  transform: scale(1);
+}
+.intro-check {
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 0.35s ease 0.15s;
+}
+.intro-overlay.filled .intro-check {
+  stroke-dashoffset: 0;
+}
+
 /* Make sure "hidden" always hides, even if a class sets display */
 [hidden] {
   display: none !important;

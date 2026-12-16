@@ -13,6 +13,19 @@
           document.documentElement.setAttribute('data-theme', 'dark')
         }
       } catch (e) {}
+      // Opening animation (src/intro.js): once per session, never with "reduce motion"
+      try {
+        if (
+          !sessionStorage.getItem('proofledger-intro-seen') &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          document.documentElement.classList.add('intro-pending')
+          // safety net: never keep the page hidden if something goes wrong
+          setTimeout(function () {
+            document.documentElement.classList.remove('intro-pending')
+          }, 4000)
+        }
+      } catch (e) {}
     </script>
     <!-- Fonts: Inter (text) + Space Grotesk (headings) + Anybody (logo) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
