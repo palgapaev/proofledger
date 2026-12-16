@@ -149,10 +149,15 @@ a {
   text-decoration: none;
 }
 .logo-text {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 22px;
-  letter-spacing: -0.03em;
+  /* extra-wide, extra-bold logo type (Anybody at 150% width) */
+  font-family: 'Anybody', 'Space Grotesk', system-ui, sans-serif;
+  font-variation-settings: 'wdth' 150, 'wght' 900;
+  font-weight: 900;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 .logo-text span {
   color: var(--accent);
@@ -526,6 +531,9 @@ button:disabled {
   .timeline::before {
     display: none;
   }
+  .logo-text {
+    font-size: 17px;
+  }
 }
 @media (max-width: 560px) {
   .container {
@@ -535,7 +543,7 @@ button:disabled {
     height: 60px;
   }
   .logo-text {
-    font-size: 19px;
+    font-size: 13px;
   }
   .tab {
     padding: 6px 12px;
@@ -544,7 +552,7 @@ button:disabled {
     padding: 20px 18px;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 440px) {
   .logo-text {
     display: none; /* keep the seal only, so the header fits */
   }
