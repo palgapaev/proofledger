@@ -41,6 +41,7 @@ Build for hosting (e.g. Vercel): `npm run build` → the `dist` folder.
 | src/style.css, src/ledger.css, src/verify.css | Styles, light and dark mode |
 | src/theme.js | Dark mode switch |
 | src/dots.js | Dotted background that moves gently away from the mouse |
+| src/glow.js | Soft blue glow on cards that follows the mouse |
 | src/intro.js | Opening animation: the seal is drawn, then flies to the logo (once per session) |
 | PROJECT_NOTES.md | Decisions, testing, known limits, demo script |
 

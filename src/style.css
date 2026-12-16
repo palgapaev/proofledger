@@ -80,6 +80,45 @@
   pointer-events: none;
 }
 
+/* ----- Soft glow on cards that follows the mouse (src/glow.js) ----- */
+.sheet,
+.drop-zone {
+  position: relative;
+  background-image: radial-gradient(
+    620px circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in srgb, var(--accent) 4%, transparent),
+    transparent 75%
+  );
+}
+/* the glowing edge: a 1px ring masked out of a soft radial light */
+.sheet::before,
+.drop-zone::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in srgb, var(--accent) 55%, transparent),
+    transparent 75%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.sheet:hover::before,
+.drop-zone:hover::before {
+  opacity: 1;
+}
+.drop-zone.dragging::before,
+.drop-zone.filled::before {
+  opacity: 0;
+}
+
 /* ----- Opening animation (src/intro.js) ----- */
 html.intro-pending body > *:not(.intro-overlay) {
   visibility: hidden;

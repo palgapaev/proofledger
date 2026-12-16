@@ -97,6 +97,7 @@ Audit results:
 - src/audit.js + src/verify.css – Audit page
 - src/style.css + src/theme.js – main styles, dark mode
 - src/dots.js – dotted background that moves away from the mouse (redraws only while moving)
+- src/glow.js – soft glow on cards that follows the mouse
 - src/intro.js – opening animation, once per browser session, click or key skips it
 - public/favicon.svg – blue seal tab icon
 
