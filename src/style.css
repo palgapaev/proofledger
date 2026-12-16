@@ -413,7 +413,7 @@ h2 {
 /* ----- Sheets (the paper the ledger is written on) ----- */
 .sheet {
   margin-top: 18px;
-  background: var(--card);
+  background-color: var(--card); /* -color only, so the mouse glow (background-image) stays */
   border: 1px solid var(--border);
   border-radius: var(--radius-sheet);
   padding: 26px 28px;

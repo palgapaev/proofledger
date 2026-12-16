@@ -16,19 +16,19 @@
   padding: 28px 18px;
   border: 2px dashed var(--dashed);
   border-radius: var(--radius-sheet);
-  background: var(--card);
+  background-color: var(--card);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
 .drop-zone:hover,
 .drop-zone.dragging {
   border-color: var(--accent);
-  background: var(--accent-soft);
+  background-color: var(--accent-soft);
 }
 .drop-zone.filled {
   border-style: solid;
   border-color: var(--accent);
-  background: var(--accent-soft);
+  background-color: var(--accent-soft);
 }
 .zone-title {
   font-family: 'Space Grotesk', system-ui, sans-serif;
