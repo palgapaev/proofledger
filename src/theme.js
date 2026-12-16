@@ -1,4 +1,4 @@
-// ProofStamp – light / dark mode button
+// ProofLedger – light / dark mode button
 // The <head> of index.html already applies a saved choice before the page is drawn,
 // so the page never flashes the wrong colors. This file handles the button.
 
@@ -24,7 +24,7 @@ button.addEventListener('click', () => {
   applyTheme(next)
   // Remember the choice for the next visit (some browsers block this – that's fine)
   try {
-    localStorage.setItem('proofstamp-theme', next)
+    localStorage.setItem('proofledger-theme', next)
   } catch {
     // ignore
   }

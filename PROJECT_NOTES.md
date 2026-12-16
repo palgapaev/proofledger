@@ -10,8 +10,8 @@ Course: Bitcoin and Blockchain Practical Course (VŠE Prague, Erasmus).
 Team: Otto-Villem Valmas (building), Sten Tristan Laur (planning, testing, presentation).
 Presentation: 15 December 2026. Budget: €0.
 
-History: started as ProofStamp (file timestamps in Bitcoin via OpenTimestamps, still on
-the `main` branch). Teacher feedback on 25 Nov: Bitcoin is too slow, use Solana, make it
+History: started as ProofStamp (file timestamps in Bitcoin via OpenTimestamps, kept in the git tag
+`proofstamp-bitcoin`). Teacher feedback on 25 Nov: Bitcoin is too slow, use Solana, make it
 less general. On 2 Dec the brief became "Solana + business/accounting", so we chose this
 audit-trail ledger. Built on the `solana-ledger` branch.
 
@@ -124,7 +124,7 @@ Audit results:
 - Public devnet RPC is rate-limited; if Solana does not answer, wait a minute.
 
 ## How to run locally
-    cd ~/Projects/proofstamp
+    cd ~/Projects/proofledger
     git checkout solana-ledger
     npm install   (once, after new libraries)
     npm run dev   → open http://localhost:5173 in Chrome with Phantom
