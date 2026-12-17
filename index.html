@@ -392,48 +392,42 @@
             <span class="tl-dot">1</span>
             <h3>Post</h3>
             <p>
-              The bookkeeper posts a journal entry. The browser makes its SHA-256 fingerprint, which
-              also includes the previous entry's fingerprint, so the entries form a chain.
+              You enter an entry, e.g. <em>Office rent, 800&nbsp;€</em>. The browser turns it into a
+              short code: <code class="how-code">3fa9…c21e</code>. Change one cent and the code is
+              completely different.
             </p>
           </li>
           <li>
             <span class="tl-dot">2</span>
             <h3>Seal</h3>
             <p>
-              The company wallet signs a Solana transaction that carries the fingerprint. It is
-              confirmed in about a second and gets a time no one can change.
+              Only that code is sent to Solana. About a second later it is on the blockchain with a
+              timestamp. No one can change or delete it, not even you.
             </p>
           </li>
           <li>
             <span class="tl-dot">3</span>
             <h3>Audit</h3>
             <p>
-              The auditor checks the ledger file against the seals on Solana. Each entry is marked as
-              unchanged, changed, deleted, added later or backdated.
+              The auditor uploads your ledger file. ProofLedger makes the codes again and compares
+              them with Solana. Any changed, deleted or backdated entry is flagged.
             </p>
           </li>
         </ol>
         <div class="notes">
           <div>
-            <h3>Corrections like real bookkeeping</h3>
-            <p>
-              A posted entry can never be edited. Mistakes are fixed with a reversing entry, which is
-              sealed too, so the full history stays visible.
-            </p>
+            <h3>Made a mistake?</h3>
+            <p>Post a reversing entry. Nothing is ever edited, so the full history stays visible.</p>
           </div>
           <div>
-            <h3>Private by design</h3>
-            <p>
-              Only fingerprints go on the blockchain, never amounts, names or descriptions. A secret
-              key in the ledger file makes the fingerprints impossible to guess.
-            </p>
+            <h3>Your data stays private</h3>
+            <p>Only the codes go to Solana. Amounts, names and descriptions stay in your ledger file.</p>
           </div>
           <div>
-            <h3>What it does not do</h3>
+            <h3>What it does not prove</h3>
             <p>
-              It cannot prove that an entry was correct when it was posted, and it cannot see
-              transactions that were never posted. Comparing with bank statements is still the
-              auditor's job.
+              It does not prove an entry was right when it was posted, only that it has not been
+              changed since.
             </p>
           </div>
         </div>

@@ -709,6 +709,16 @@ button:disabled {
   padding-top: 28px;
   border-top: 1px dashed var(--rule-strong);
 }
+.how-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  color: var(--text);
+  background: var(--hash-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
 .notes h3 {
   margin-top: 0;
   font-size: 1rem;
