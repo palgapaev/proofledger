@@ -636,11 +636,22 @@ button:disabled {
   font-weight: 700;
 }
 
+/* Text that sits right on the dotted background: a halo in the background colour,
+   so the glowing dots and chains pass behind the words instead of through them */
+.hero h1,
+.hero .lead,
+.progress,
+.footer {
+  text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 14px var(--bg), 0 0 22px var(--bg);
+}
+
 /* ----- How it works ----- */
-.how {
-  margin-top: 80px;
-  padding-top: 40px;
-  border-top: 1px solid var(--border);
+.how.sheet {
+  margin-top: 64px;
+  padding: 32px 32px 30px;
+}
+.how > h2 {
+  margin-top: 0;
 }
 .timeline {
   list-style: none;
@@ -676,7 +687,7 @@ button:disabled {
   color: var(--on-accent);
   font-family: 'Space Grotesk', system-ui, sans-serif;
   font-weight: 700;
-  box-shadow: 0 0 0 6px var(--bg);
+  box-shadow: 0 0 0 6px var(--card); /* the steps sit on a card */
 }
 .timeline h3,
 .notes h3 {
@@ -745,7 +756,8 @@ button:disabled {
   .tab {
     padding: 6px 12px;
   }
-  .sheet {
+  .sheet,
+  .how.sheet {
     padding: 20px 18px;
   }
 }
