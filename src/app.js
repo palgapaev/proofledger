@@ -147,21 +147,36 @@ $('#connect-btn').addEventListener('click', async () => {
   button.disabled = true
   button.textContent = 'Connecting…'
   $('#wallet-status').hidden = true
+  $('#open-in').hidden = true
   try {
     connection = await solana.connectWallet()
     console.log('[ProofLedger] wallet:', connection.wallet.name, 'chains:', connection.wallet.chains, 'features:', Object.keys(connection.wallet.features))
     await showWallet()
   } catch (err) {
     console.error(err)
-    showStatus($('#wallet-status'), 'error', friendlyError(err))
+    if (String(err?.message) === 'NO_WALLET' && isPhone()) showOpenInApp()
+    else showStatus($('#wallet-status'), 'error', friendlyError(err))
   } finally {
     button.disabled = false
     button.textContent = 'Connect wallet'
   }
 })
 
+// Phone browsers have no wallet extensions. Offer to open this page inside the wallet app's own browser.
+function isPhone() {
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))
+}
+
+function showOpenInApp() {
+  const url = location.origin + location.pathname
+  $('#open-phantom').href = 'https://phantom.app/ul/browse/' + encodeURIComponent(url) + '?ref=' + encodeURIComponent(location.origin)
+  $('#open-metamask').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname
+  $('#open-in').hidden = false
+}
+
 $('#test-wallet-btn').addEventListener('click', async () => {
   $('#wallet-status').hidden = true
+  $('#open-in').hidden = true
   try {
     connection = await connectTestWallet()
     await showWallet()

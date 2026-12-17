@@ -486,6 +486,34 @@ a.seal-link {
   font-size: 0.9rem;
 }
 
+/* Phone without a wallet: open the page in the Phantom or MetaMask app */
+.open-in {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.open-in p {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.open-in-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.open-in-btns a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+@media (max-width: 560px) {
+  .open-in-btns { flex-direction: column; }
+  .open-in-btns a { width: 100%; }
+}
+
 /* ----- Posting steps: Fingerprint → Signed → Sent → Confirmed ----- */
 .post-progress {
   --progress-green: #51dc41;
