@@ -159,11 +159,12 @@
   position: relative;
   background-image: radial-gradient(
     620px circle at var(--mx, -999px) var(--my, -999px),
-    color-mix(in srgb, var(--accent) 4%, transparent),
+    color-mix(in srgb, var(--glow, var(--accent)) 5%, transparent),
     transparent 75%
   );
 }
-/* the glowing edge: a 1px ring masked out of a soft radial light */
+/* the glowing edge: Solana purple/green stripes (same rhythm as the dots, 220px),
+   cut to a 1px ring and faded out away from the mouse */
 .sheet::before,
 .drop-zone::before {
   content: '';
@@ -172,14 +173,16 @@
   border-radius: inherit;
   padding: 1px;
   pointer-events: none;
-  background: radial-gradient(
-    420px circle at var(--mx, -999px) var(--my, -999px),
-    color-mix(in srgb, var(--accent) 55%, transparent),
-    transparent 75%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  background: repeating-linear-gradient(90deg, #9945ff 0px, #14f195 110px, #9945ff 220px) fixed;
+  -webkit-mask:
+    radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgba(0, 0, 0, 0.75), transparent 75%),
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: source-in, xor;
+  mask:
+    radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgba(0, 0, 0, 0.75), transparent 75%) intersect,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
   opacity: 0;
   transition: opacity 0.35s ease;
 }

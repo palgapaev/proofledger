@@ -2,9 +2,12 @@
 //
 // One <canvas> behind the page. It only redraws while the dots are moving, so a still
 // page costs nothing. Phones (no mouse) and "reduce motion" get the same dots, standing still.
+// Around the mouse the dots light up in Solana colours and link up into short horizontal chains.
 
-const GAP = 18 // distance between dots (px)
-const RADIUS = 1.1 // dot size (px)
+import { solanaColorAt } from './solana-colors.js'
+
+const GAP = 26 // distance between dots (px)
+const RADIUS = 1.8 // dot size (px)
 const SIGMA = 70 // how wide the soft effect around the mouse is (px)
 const PUSH = 10 // how far the nearest dots move away (px)
 const REACH = SIGMA * 3
@@ -21,16 +24,14 @@ const still = window.matchMedia('(prefers-reduced-motion: reduce)')
 let width = 0
 let height = 0
 let dots = []
-let colors = { dot: '#9fc3e6', hi: '#0072ce' }
+let links = [] // each dot and its right-hand neighbour
+let colors = { dot: '#9fc3e6' }
 const mouse = { x: -9999, y: -9999 }
 let frame = 0
 
 function readColors() {
   const css = getComputedStyle(root)
-  colors = {
-    dot: css.getPropertyValue('--rule-strong').trim() || colors.dot,
-    hi: css.getPropertyValue('--accent').trim() || colors.hi,
-  }
+  colors = { dot: css.getPropertyValue('--rule-strong').trim() || colors.dot }
 }
 
 function build() {
@@ -41,8 +42,15 @@ function build() {
   canvas.height = height * dpr
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   dots = []
+  links = []
   for (let y = GAP / 2; y < height; y += GAP) {
-    for (let x = GAP / 2; x < width; x += GAP) dots.push({ x, y, ox: 0, oy: 0, glow: 0 })
+    let left = null
+    for (let x = GAP / 2; x < width; x += GAP) {
+      const dot = { x, y, ox: 0, oy: 0, glow: 0, color: solanaColorAt(x) }
+      dots.push(dot)
+      if (left) links.push({ a: left, b: dot, color: solanaColorAt(x - GAP / 2) })
+      left = dot
+    }
   }
   draw()
 }
@@ -69,7 +77,22 @@ function draw() {
     d.oy += (ty - d.oy) * 0.15
     d.glow += (tg - d.glow) * 0.15
     if (Math.abs(tx - d.ox) > 0.03 || Math.abs(ty - d.oy) > 0.03 || Math.abs(tg - d.glow) > 0.005) moving = true
+  }
 
+  // chains: only near the mouse, where both ends glow
+  ctx.lineWidth = 1
+  for (const l of links) {
+    const glow = Math.min(l.a.glow, l.b.glow)
+    if (glow < 0.02) continue
+    ctx.globalAlpha = glow * 0.8
+    ctx.strokeStyle = l.color
+    ctx.beginPath()
+    ctx.moveTo(l.a.x + l.a.ox, l.a.y + l.a.oy)
+    ctx.lineTo(l.b.x + l.b.ox, l.b.y + l.b.oy)
+    ctx.stroke()
+  }
+
+  for (const d of dots) {
     const x = d.x + d.ox
     const y = d.y + d.oy
     const r = RADIUS + d.glow * 1.1
@@ -79,8 +102,8 @@ function draw() {
     ctx.arc(x, y, r, 0, Math.PI * 2)
     ctx.fill()
     if (d.glow > 0.003) {
-      ctx.globalAlpha = d.glow * 0.95
-      ctx.fillStyle = colors.hi
+      ctx.globalAlpha = d.glow
+      ctx.fillStyle = d.color
       ctx.beginPath()
       ctx.arc(x, y, r, 0, Math.PI * 2)
       ctx.fill()
