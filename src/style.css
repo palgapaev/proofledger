@@ -86,7 +86,12 @@
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  border: 1px solid var(--border);
+  /* Solana purple → green: a soft tint inside, the full colours on the 1px edge */
+  border: 1px solid transparent;
+  background:
+    linear-gradient(90deg, rgba(153, 69, 255, 0.14), rgba(20, 241, 149, 0.16)) padding-box,
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    linear-gradient(90deg, #9945ff, #14f195) border-box;
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -94,8 +99,18 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+[data-theme='dark'] .net-status {
+  background:
+    linear-gradient(90deg, rgba(153, 69, 255, 0.28), rgba(20, 241, 149, 0.22)) padding-box,
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    linear-gradient(90deg, #9945ff, #14f195) border-box;
+  color: rgba(255, 255, 255, 0.75);
+}
 .net-label {
   color: var(--text);
+}
+[data-theme='dark'] .net-label {
+  color: #fff;
 }
 .net-slot {
   font-weight: 500;
@@ -126,6 +141,12 @@
     transform: scale(2.8);
     opacity: 0;
   }
+}
+.net-status[data-state='live'] .net-dot {
+  background: #0fbf74; /* Solana green, a bit deeper so it shows on white */
+}
+[data-theme='dark'] .net-status[data-state='live'] .net-dot {
+  background: #14f195;
 }
 .net-status[data-state='connecting'] .net-dot {
   background: var(--pending);
